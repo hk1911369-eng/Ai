@@ -28,7 +28,7 @@ The user may configure multiple independently authenticated slots. Slot count do
 ## ADR-006 — Termux is an execution backend
 
 **Status:** Accepted, later implementation phase.  
-Termux should receive approved structured tasks and return results. Preserve existing OpenJarvis separately. No arbitrary model-generated shell execution.
+Termux should receive approved structured tasks and return results. OpenJarvis has been deleted by the user and is excluded. No arbitrary model-generated shell execution.
 
 ## ADR-007 — Public repository
 
