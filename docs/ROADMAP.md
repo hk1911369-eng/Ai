@@ -6,10 +6,11 @@ All items begin as **Proposed** unless a test log explicitly upgrades the status
 
 - [x] Create GitHub repository.
 - [x] Establish product scope and canonical handoff.
-- [ ] Audit actual phone/Termux development environment.
+- [x] Audit actual phone/Termux development environment.
 - [ ] Research app-container runtime candidates and licenses.
 - [ ] Choose a candidate only after compatibility and buildability review.
 - [ ] Define reproducible phone-only build workflow.
+- [ ] Verify Android SDK/platform-tools availability and Gradle version.
 
 ## Phase 1 — Runtime proof of concept
 
