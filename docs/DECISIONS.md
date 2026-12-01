@@ -39,3 +39,8 @@ Repository `hk1911369-eng/Ai` is intentionally public to make selected sharing e
 
 **Status:** Accepted.  
 Phone-to-phone and PC-to-PC collaboration are later phases, not part of the first milestone.
+
+## ADR-009 — SDK directory exists but native host tools fail in Termux
+
+**Status:** Confirmed by device test; remediation open.  
+The user's Termux SDK directory contains API 35, Build Tools 34/35, platform-tools, and command-line tools 12.0. However, Build Tools 35.0.0 `aapt2` and platform-tools `adb` both fail with Exec format Error. Do not describe the SDK as build-ready until a compatible toolchain successfully builds and signs an APK.
