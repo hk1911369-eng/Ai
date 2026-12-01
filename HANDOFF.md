@@ -7,7 +7,7 @@ Build an Android-first app with one unified chat/workspace UI. Internally it sho
 
 Initial providers: ChatGPT, Gemini, Claude, Microsoft Copilot. The user wants configurable independent account/session slots and agents that collaborate, critique, delegate, and synthesize into one conversation.
 
-This is a genuine runtime/container problem, not merely a chat UI. A launcher or WebView does not host arbitrary APKs. Do not claim that Android's sandbox disappears; research a compatible virtualization approach and test it on the actual phone.
+This is a genuine runtime/container problem, not merely a chat UI. A launcher or WebView does not host arbitrary APKs. Do not claim that Android's sandbox disappears; research a compatible runtime and test it on the actual phone.
 
 ## Scope
 **Now:** one Android phone, runtime feasibility, provider integration, unified chat, agent orchestration, persistence, safe execution.
@@ -25,11 +25,12 @@ This is a genuine runtime/container problem, not merely a chat UI. A launcher or
 - Command-line tools directory `cmdline-tools/latest` is present; `sdkmanager --version` runs and reports 12.0.
 - sdkmanager warns it understands SDK XML only through version 3 but encountered version 4.
 - **Confirmed architecture mismatch:** first 20 bytes of both SDK `aapt2` and `adb` show ELF64 little-endian, `e_machine=0x003e` (x86-64). The phone is ARM64. Both fail with `Exec format error`.
-- **Native Termux AAPT2 is already installed and resolves as** `/data/data/com.termux/files/usr/bin/aapt2`. It has not yet been run/version-checked. No Termux commands found for `aapt`, `aidl`, `apksigner`, `zipalign`, or `adb` using `command -v`.
-- The SDK `apksigner` and `zipalign` files exist but have not been executed; verify whether they are Java scripts/JAR wrappers or incompatible native executables before use.
+- **Native Termux AAPT2 is installed** at `/data/data/com.termux/files/usr/bin/aapt2`. User executed it without a subcommand; it returned its help/subcommand list. This proves it launches on-device, but its version has not yet been confirmed.
+- Termux command discovery found no commands on PATH named `aapt`, `aidl`, `apksigner`, `zipalign`, or `adb`. Termux's command-not-found helper suggested package names: `aapt` (also provides zipalign per helper), `aidl`, `apksigner`, and `android-tools` (adb). These are suggestions only; none has been installed in this audit.
+- The SDK `apksigner` and `zipalign` files exist but have not been executed; verify their format before use.
 - ARM64 Termux-compatible AAPT2 alternatives exist in public projects. Research found: `arriRgb31/aapt2-termux` (MIT; ARM64 native Termux AAPT2, validated on Android 15) and `amirghm/android-sdk-tools-arm64` (Apache-2.0; ARM64 AOSP build tools, separate Termux/Bionic and Linux/glibc archives). These are candidates only, not installed or tested by this project.
 - A phone-based setup script `Xtratter/termux-android-build` documents a Termux-native toolchain but is GPL-3.0 and its setup script may change packages, SDK, Gradle settings, and signing keystore. Do not run it wholesale; inspect first.
-- Python, Node.js, npm, Git, and uv are missing. ADB command is not available because bundled SDK ADB cannot execute.
+- Python, Node.js, npm, Git, and uv were reported missing in the earlier audit.
 - No `~/OpenJarvis`, `~/AI-Fusion`, or `~/Android` project directory was found.
 - **OpenJarvis has been deleted and the user does not want it. Never reinstall, restore, preserve, or use it.**
 - User prefers one focused diagnostic at a time, not repeated long command blocks. Terminal pastes have been mangled; keep commands short and separately executable.
@@ -48,9 +49,9 @@ Visibility: public by user's choice. Public repository content is visible to any
 - AI-generated shell commands are untrusted: preview, allowlist, approval, logging, and emergency stop are required.
 
 ## Next actions
-1. Run the existing native Termux AAPT2 and confirm its version/architecture.
-2. Inspect whether SDK `apksigner` and `zipalign` are Java wrappers or incompatible native executables.
-3. If required tools are absent, select vetted ARM64 sources and inspect release checksums/license before installing; do not overwrite existing SDK binaries blindly.
+1. Run `aapt2 version` (no path needed; Termux resolves the native binary) and record the actual version.
+2. Inspect SDK `apksigner` and `zipalign` formats without executing incompatible binaries.
+3. Research Termux package metadata and dependency/architecture details for `apksigner`, `aidl`, `aapt`/zipalign, and `android-tools`; install only what is required after checking effects.
 4. Configure Gradle to use the ARM64 AAPT2 only after confirming the selected Android Gradle Plugin supports the override; prove with a tiny APK build.
 5. Verify reproducible APK build and signing on-device.
 6. Research app-container runtime candidates, buildability, compatibility, and licenses.
