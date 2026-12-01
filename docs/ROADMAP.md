@@ -8,8 +8,10 @@ All items begin as **Proposed** unless a test log explicitly upgrades the status
 - [x] Establish product scope and canonical handoff.
 - [x] Audit actual phone/Termux development environment.
 - [x] Confirm SDK directory, API 35 platform, Build Tools folders, command-line tools, Java, and Gradle versions.
-- [x] Identify SDK host-tool execution blocker: `aapt2` and `adb` return Exec format Error.
-- [ ] Inspect incompatible binary formats and identify Termux-compatible replacements.
+- [x] Identify bundled `aapt2` and `adb` as x86-64 ELF binaries on an ARM64 phone.
+- [x] Research public ARM64 Termux AAPT2/toolchain candidates and their licenses.
+- [ ] Check for already-installed Termux-native tools and package availability.
+- [ ] Select and verify compatible ARM64 resource/build/signing tools.
 - [ ] Verify reproducible APK build and signing on-device.
 - [ ] Research app-container runtime candidates and licenses.
 - [ ] Choose a candidate only after compatibility and buildability review.
