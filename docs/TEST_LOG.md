@@ -2,29 +2,34 @@
 
 Only tests actually executed are recorded here. Desk research is not a device test.
 
-## Environment reported by user
-
+## User-reported environment
 - Device: Motorola Edge 60 Pro
-- Android: 17 (reported)
-- Architecture: ARM64 / aarch64 (reported)
+- Android: 17
+- Architecture: ARM64 / aarch64
 - RAM: approximately 12 GB (reported)
-- PC availability: none for initial development
-- Termux: installed and used previously
-- OpenJarvis: existing project at `~/OpenJarvis`; preserve it
-- Local Qwen model: user previously deleted it; do not reinstall for Fusion
+- PC: unavailable for initial development
+- Storage: 221 GB total, 168 GB used, approximately 52 GB available
+- Termux: installed
 
-## Repository verification
+## Termux tool audit — 2026-12-02
+| Tool | Result |
+|---|---|
+| Java | Installed (OpenJDK 17 path) |
+| javac | Installed |
+| Gradle | Installed; version not captured |
+| Python / Python 3 | Missing |
+| Node.js | Missing |
+| npm | Missing |
+| Git | Missing |
+| ADB | Missing |
+| uv | Missing |
 
-- Repository found: `hk1911369-eng/Ai`
-- Default branch: `main`
-- Visibility: public
-- Initial size: 0 (empty at time of inspection)
-- GitHub connector access: admin/push permission available
+Android SDK/platform-tools availability has not been checked. No versions were successfully captured for Java or Gradle.
 
-## Executed tests
+## Project status
+OpenJarvis has been deleted by the user and is explicitly not wanted. It is excluded from AI Fusion; do not reinstall or restore it.
 
 No Android runtime, app build, guest APK, provider adapter, or Termux bridge tests have been executed for AI Fusion yet.
 
 ## Next test
-
-Run the read-only Termux/device audit from the current project conversation, then record actual output with secrets and personal identifiers removed. Do not infer current tool availability from historical versions.
+Check Android SDK environment variables, common SDK locations, and Gradle version. Do not install anything until the build path is understood.
