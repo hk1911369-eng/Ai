@@ -25,7 +25,7 @@ This is a genuine runtime/container problem, not merely a chat UI. A launcher or
 - Command-line tools directory `cmdline-tools/latest` is present; `sdkmanager --version` runs and reports 12.0.
 - sdkmanager warns it understands SDK XML only through version 3 but encountered version 4.
 - **Confirmed architecture mismatch:** first 20 bytes of both SDK `aapt2` and `adb` show ELF64 little-endian, `e_machine=0x003e` (x86-64). The phone is ARM64. Both fail with `Exec format error`.
-- **Native Termux AAPT2 is installed** at `/data/data/com.termux/files/usr/bin/aapt2`. User executed it without a subcommand; it returned its help/subcommand list. This proves it launches on-device, but its version has not yet been confirmed.
+- **Native Termux AAPT2 is installed** at `/data/data/com.termux/files/usr/bin/aapt2`. It launches on-device, and the user confirmed `aapt2 version` returns `Android Asset Packaging Tool (aapt) 2.20-android-16.0.0_r4`. This confirms native execution on ARM64, but not compatibility with API 35 or the eventual Android Gradle Plugin.
 - Termux command discovery found no commands on PATH named `aapt`, `aidl`, `apksigner`, `zipalign`, or `adb`. Termux's command-not-found helper suggested package names: `aapt` (also provides zipalign per helper), `aidl`, `apksigner`, and `android-tools` (adb). These are suggestions only; none has been installed in this audit.
 - The SDK `apksigner` and `zipalign` files exist but have not been executed; verify their format before use.
 - ARM64 Termux-compatible AAPT2 alternatives exist in public projects. Research found: `arriRgb31/aapt2-termux` (MIT; ARM64 native Termux AAPT2, validated on Android 15) and `amirghm/android-sdk-tools-arm64` (Apache-2.0; ARM64 AOSP build tools, separate Termux/Bionic and Linux/glibc archives). These are candidates only, not installed or tested by this project.
@@ -49,12 +49,11 @@ Visibility: public by user's choice. Public repository content is visible to any
 - AI-generated shell commands are untrusted: preview, allowlist, approval, logging, and emergency stop are required.
 
 ## Next actions
-1. Run `aapt2 version` (no path needed; Termux resolves the native binary) and record the actual version.
-2. Inspect SDK `apksigner` and `zipalign` formats without executing incompatible binaries.
-3. Research Termux package metadata and dependency/architecture details for `apksigner`, `aidl`, `aapt`/zipalign, and `android-tools`; install only what is required after checking effects.
-4. Configure Gradle to use the ARM64 AAPT2 only after confirming the selected Android Gradle Plugin supports the override; prove with a tiny APK build.
-5. Verify reproducible APK build and signing on-device.
-6. Research app-container runtime candidates, buildability, compatibility, and licenses.
-7. Choose a runtime candidate only with evidence; build a harmless test APK proof before provider integration.
+1. Inspect the SDK `apksigner` wrapper safely (read its first few lines; do not execute it yet), then inspect the `zipalign` file type/ELF architecture.
+2. Research Termux package metadata and dependency/architecture details for `apksigner`, `aidl`, `aapt`/zipalign, and `android-tools`; install only what is required after checking effects.
+3. Verify the native AAPT2 version against the chosen Android Gradle Plugin and API 35, then prove the configuration with a tiny APK build.
+4. Verify reproducible APK build and signing on-device.
+5. Research app-container runtime candidates, buildability, compatibility, and licenses.
+6. Choose a runtime candidate only with evidence; build a harmless test APK proof before provider integration.
 
 Use status labels accurately: Proposed, Investigating, Implemented, Tested (with environment), Verified (repeatable evidence). Never fabricate progress.
