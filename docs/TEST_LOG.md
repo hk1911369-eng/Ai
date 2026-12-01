@@ -44,11 +44,13 @@ The user then ran `od -An -t x1 -N 20` on both files. Both outputs began:
 `7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 03 00 3e 00`.
 Interpretation: ELF64 little-endian; `e_machine=0x003e` means x86-64. Device is ARM64/aarch64. This confirms CPU architecture mismatch.
 
-### Native Termux command discovery
+### Native Termux command discovery and AAPT2 version test
 The user ran a loop checking `aapt2 aapt aidl apksigner zipalign adb`.
 - `aapt2` resolves to `/data/data/com.termux/files/usr/bin/aapt2`.
 - `aapt`, `aidl`, `apksigner`, `zipalign`, and `adb` were not found on PATH.
-- The user subsequently executed the native `aapt2` binary, which returned its usage/help output and listed subcommands including `compile`, `link`, `dump`, `diff`, `optimize`, `convert`, `version`, `apkinfo`, and `daemon`. It was invoked without the `version` subcommand, so the version is still unknown. **Native AAPT2 launch is confirmed; version check pending.**
+- The user executed native `aapt2`, which returned usage/help and listed subcommands including `compile`, `link`, `dump`, `diff`, `optimize`, `convert`, `version`, `apkinfo`, and `daemon`.
+- **Version check executed successfully:** `aapt2 version` returned `Android Asset Packaging Tool (aapt) 2.20-android-16.0.0_r4`.
+- This confirms a native Termux AAPT2 binary launches on the ARM64 phone. It does not yet prove compatibility with the installed API 35 SDK or the project's eventual Android Gradle Plugin.
 - Termux command-not-found suggestions identified package names: `aapt`, `aidl`, `apksigner`, and `android-tools`. The helper also associated `zipalign` with package `aapt`. These are package suggestions only; no package installation was performed or verified.
 - SDK `apksigner` and `zipalign` exist but have not been tested.
 - `JAVA_HOME=/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk`.
@@ -70,4 +72,4 @@ OpenJarvis has been deleted by the user and is explicitly not wanted. It is excl
 No Android runtime, app build, guest APK, provider adapter, or Termux bridge tests have been executed for AI Fusion yet.
 
 ## Next test
-Run the exact short command `aapt2 version`. Then inspect the SDK `apksigner` and `zipalign` formats. No installation has yet been authorized by a specific package-level review.
+Inspect the SDK `apksigner` wrapper safely (read its first few lines; do not execute it yet), then inspect the `zipalign` file type/ELF architecture before choosing compatible Termux packages.
