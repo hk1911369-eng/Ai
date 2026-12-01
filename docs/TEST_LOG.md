@@ -42,19 +42,29 @@ Both commands failed at runtime:
 
 The user then ran `od -An -t x1 -N 20` on both files. Both outputs began:
 `7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 03 00 3e 00`.
-Interpretation: ELF64 little-endian; `e_machine=0x003e` means x86-64. Device `uname -m` is `aarch64`. This confirms CPU architecture mismatch, not a generic missing-permission issue.
+Interpretation: ELF64 little-endian; `e_machine=0x003e` means x86-64. Device is ARM64/aarch64. This confirms CPU architecture mismatch, not a generic missing-permission issue.
 
-Other observations:
+### Native Termux command discovery
+User ran:
+```sh
+for x in aapt2 aapt aidl apksigner zipalign adb; do
+  echo "$x:"
+  command -v "$x" || echo "not found"
+done
+```
+Results:
+- `aapt2` resolves to `/data/data/com.termux/files/usr/bin/aapt2`.
+- `aapt`, `aidl`, `apksigner`, `zipalign`, and `adb` are not found on PATH.
+- The native Termux `aapt2` has not yet been executed or version-checked.
+- SDK `apksigner` and `zipalign` exist but have not been tested.
 - `JAVA_HOME=/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk`.
-- `android.jar` exists.
-- `apksigner` and `zipalign` files exist but their runtime format has not been checked.
-- `sdkmanager --version` works despite the SDK XML warning.
-- No APK build or signing has succeeded yet.
+
+No APK build or signing has succeeded yet.
 
 ## Desk research — ARM64 Termux build tooling (2026-12-02)
 
 Candidate sources discovered; none installed or device-tested by AI Fusion:
-1. `arriRgb31/aapt2-termux` — MIT licensed native ARM64 AAPT2 for Termux, based on AOSP, reports validation on Android 15/ARM64/Termux. It can be installed from a release or built from source. Source: https://github.com/arriRgb31/aapt2-termux
+1. `arriRgb31/aapt2-termux` — MIT licensed native ARM64 AAPT2 for Termux, based on AOSP, reports validation on Android 15/ARM64/Termux. Source: https://github.com/arriRgb31/aapt2-termux
 2. `amirghm/android-sdk-tools-arm64` — Apache-2.0 project with AOSP ARM64 tools and separate Android/Termux (Bionic) and Linux/PRoot (glibc) builds. Reports a small app built in Debug and Release. Source: https://github.com/amirghm/android-sdk-tools-arm64
 3. `Xtratter/termux-android-build` — GPL-3.0 setup project documents Termux-native aapt/aapt2/apksigner and a phone-based Gradle flow. Its setup script can modify packages, SDK, Gradle configuration, and signing keys; do not execute it wholesale without inspection. Source: https://github.com/Xtratter/termux-android-build
 
@@ -66,4 +76,4 @@ OpenJarvis has been deleted by the user and is explicitly not wanted. It is excl
 No Android runtime, app build, guest APK, provider adapter, or Termux bridge tests have been executed for AI Fusion yet.
 
 ## Next test
-Check whether Termux already provides native ARM64 tool commands in `$PREFIX/bin`; inspect `aapt2`, `apksigner`, `zipalign`, `aidl`, and `adb` without installing or changing anything.
+Run the existing Termux-native AAPT2 version command, then inspect the SDK `apksigner` and `zipalign` formats without changing or installing anything.
