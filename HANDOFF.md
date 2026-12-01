@@ -23,14 +23,15 @@ This is a genuine runtime/container problem, not merely a chat UI. A launcher or
 - Android platform API 35 is present (`platforms/android-35/android.jar` exists).
 - Build Tools 34.0.0 and 35.0.0 directories are present.
 - Command-line tools directory `cmdline-tools/latest` is present; `sdkmanager --version` runs and reports 12.0.
-- SDK manager warns: it understands SDK XML only through version 3 but encountered version 4. This is a tooling-version compatibility warning; investigate before relying on package operations.
-- `aapt2` from Build Tools 35.0.0 fails with `cannot execute binary file: Exec format error` in Termux.
-- SDK `platform-tools/adb` fails with the same Exec format error.
-- Therefore SDK directory contents exist, but the SDK is **not yet proven usable for building on Termux**. Host tools appear incompatible with the phone's execution environment; inspect their binary formats and find Android/Termux-compatible build tools.
-- `apksigner` and `zipalign` files exist but have not been executed.
-- Python, Node.js, npm, Git, and uv are missing. ADB command is not available because the bundled SDK ADB cannot execute.
+- sdkmanager warns it understands SDK XML only through version 3 but encountered version 4.
+- **Confirmed architecture mismatch:** first 20 bytes of both SDK `aapt2` and `adb` show ELF64 little-endian, `e_machine=0x003e` (x86-64). The phone is ARM64. Both fail with `Exec format error`.
+- The SDK files are not corrupted based on this evidence; they are simply built for the wrong CPU architecture.
+- ARM64 Termux-compatible AAPT2 alternatives exist in public projects. Research found: `arriRgb31/aapt2-termux` (MIT; ARM64 native Termux AAPT2, validated on Android 15) and `amirghm/android-sdk-tools-arm64` (Apache-2.0; ARM64 AOSP build tools, separate Termux/Bionic and Linux/glibc archives). These are candidates only, not installed or tested by this project.
+- A phone-based setup script `Xtratter/termux-android-build` documents a Termux-native toolchain but is GPL-3.0 and its setup script may change packages, SDK, Gradle settings, and signing keystore. Do not run it wholesale; inspect first.
+- Python, Node.js, npm, Git, and uv are missing. ADB command is not available because bundled SDK ADB cannot execute.
+- `apksigner` and `zipalign` files exist but have not been executed; verify whether they are Java scripts/JAR wrappers or native binaries before use.
 - No `~/OpenJarvis`, `~/AI-Fusion`, or `~/Android` project directory was found.
-- **OpenJarvis has been deleted and the user does not want it. Never reinstall, restore, preserve, or use it.** It is not part of AI Fusion.
+- **OpenJarvis has been deleted and the user does not want it. Never reinstall, restore, preserve, or use it.**
 - User prefers one focused diagnostic at a time, not repeated long command blocks. Terminal pastes have been mangled; keep commands short and separately executable.
 
 ## GitHub
@@ -47,12 +48,12 @@ Visibility: public by user's choice. Public repository content is visible to any
 - AI-generated shell commands are untrusted: preview, allowlist, approval, logging, and emergency stop are required.
 
 ## Next actions
-1. Investigate why SDK host binaries `aapt2` and `adb` cannot execute on Termux ARM64; inspect ELF formats and identify compatible alternatives.
-2. Verify whether a minimal Android APK can be built and signed on-device using a supported Termux toolchain.
-3. Research runtime candidates, buildability, compatibility, and licensing.
-4. Choose one candidate only with evidence.
-5. Build a minimal host proof of concept and run a harmless test APK internally.
-6. Test provider apps individually only after runtime proof.
-7. Keep [docs/TEST_LOG.md](docs/TEST_LOG.md) factual and current.
+1. Check whether Termux already exposes ARM64 `aapt2`, `apksigner`, `zipalign`, `aidl`, and `adb` through its package environment.
+2. If absent, select a vetted ARM64 AAPT2 source and inspect release checksums/license before installing; do not overwrite the existing SDK binaries blindly.
+3. Inspect whether `apksigner` and `zipalign` are Java wrappers or incompatible native executables.
+4. Configure Gradle to use the ARM64 AAPT2 only after confirming the selected Android Gradle Plugin supports the override; prove with a tiny APK build.
+5. Verify reproducible APK build and signing on-device.
+6. Research app-container runtime candidates, buildability, compatibility, and licenses.
+7. Choose a runtime candidate only with evidence; build a harmless test APK proof before provider integration.
 
 Use status labels accurately: Proposed, Investigating, Implemented, Tested (with environment), Verified (repeatable evidence). Never fabricate progress.
