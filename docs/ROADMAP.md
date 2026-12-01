@@ -7,10 +7,12 @@ All items begin as **Proposed** unless a test log explicitly upgrades the status
 - [x] Create GitHub repository.
 - [x] Establish product scope and canonical handoff.
 - [x] Audit actual phone/Termux development environment.
+- [x] Confirm SDK directory, API 35 platform, Build Tools folders, command-line tools, Java, and Gradle versions.
+- [x] Identify SDK host-tool execution blocker: `aapt2` and `adb` return Exec format Error.
+- [ ] Inspect incompatible binary formats and identify Termux-compatible replacements.
+- [ ] Verify reproducible APK build and signing on-device.
 - [ ] Research app-container runtime candidates and licenses.
 - [ ] Choose a candidate only after compatibility and buildability review.
-- [ ] Define reproducible phone-only build workflow.
-- [ ] Verify Android SDK/platform-tools availability and Gradle version.
 
 ## Phase 1 — Runtime proof of concept
 
