@@ -1,6 +1,6 @@
 # Test Log
 
-Only tests actually executed are recorded here. Desk research is not a device test.
+Only tests actually executed are recorded here. Desk research is listed separately.
 
 ## User-reported environment
 - Device: Motorola Edge 60 Pro
@@ -35,17 +35,30 @@ Only tests actually executed are recorded here. Desk research is not a device te
 - `sdkmanager --version` executed successfully and returned 12.0.
 - sdkmanager emitted: "This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered." Investigate compatibility before package management.
 
-### Executable compatibility tests
-| Test | Result |
-|---|---|
-| `$ANDROID_HOME/build-tools/35.0.0/aapt2 version` | **Failed**: cannot execute binary file: Exec format error |
-| `$ANDROID_HOME/platform-tools/adb version` | **Failed**: cannot execute binary file: Exec format error |
-| `android.jar` presence | Passed (file exists; not yet used in a build) |
-| `apksigner` presence | File exists; execution not tested |
-| `zipalign` presence | File exists; execution not tested |
-| Gradle | `gradle --version` succeeded; Gradle 9.9.3, JVM 17.0.21.1, Linux aarch64 |
+### Executable architecture tests
+Both commands failed at runtime:
+- `$ANDROID_HOME/build-tools/35.0.0/aapt2 version` → `cannot execute binary file: Exec format error`.
+- `$ANDROID_HOME/platform-tools/adb version` → `cannot execute binary file: Exec format error`.
 
-**Interpretation:** SDK components are present on disk, but the standard host binaries tested are not executable in this Termux environment. Their ELF formats have not yet been inspected, so do not assume a specific host architecture. No APK build or signing has succeeded yet.
+The user then ran `od -An -t x1 -N 20` on both files. Both outputs began:
+`7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 03 00 3e 00`.
+Interpretation: ELF64 little-endian; `e_machine=0x003e` means x86-64. Device `uname -m` is `aarch64`. This confirms CPU architecture mismatch, not a generic missing-permission issue.
+
+Other observations:
+- `JAVA_HOME=/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk`.
+- `android.jar` exists.
+- `apksigner` and `zipalign` files exist but their runtime format has not been checked.
+- `sdkmanager --version` works despite the SDK XML warning.
+- No APK build or signing has succeeded yet.
+
+## Desk research — ARM64 Termux build tooling (2026-12-02)
+
+Candidate sources discovered; none installed or device-tested by AI Fusion:
+1. `arriRgb31/aapt2-termux` — MIT licensed native ARM64 AAPT2 for Termux, based on AOSP, reports validation on Android 15/ARM64/Termux. It can be installed from a release or built from source. Source: https://github.com/arriRgb31/aapt2-termux
+2. `amirghm/android-sdk-tools-arm64` — Apache-2.0 project with AOSP ARM64 tools and separate Android/Termux (Bionic) and Linux/PRoot (glibc) builds. Reports a small app built in Debug and Release. Source: https://github.com/amirghm/android-sdk-tools-arm64
+3. `Xtratter/termux-android-build` — GPL-3.0 setup project documents Termux-native aapt/aapt2/apksigner and a phone-based Gradle flow. Its setup script can modify packages, SDK, Gradle configuration, and signing keys; do not execute it wholesale without inspection. Source: https://github.com/Xtratter/termux-android-build
+
+Android's official AAPT2 documentation confirms AAPT2 is part of Android Gradle Plugin resource compilation/packaging: https://developer.android.com/tools/aapt2
 
 ## Project status
 OpenJarvis has been deleted by the user and is explicitly not wanted. It is excluded from AI Fusion; do not reinstall or restore it.
@@ -53,4 +66,4 @@ OpenJarvis has been deleted by the user and is explicitly not wanted. It is excl
 No Android runtime, app build, guest APK, provider adapter, or Termux bridge tests have been executed for AI Fusion yet.
 
 ## Next test
-Inspect the binary formats of `aapt2` and `adb` (for example with an available `file` or `readelf` tool), then identify a Termux-compatible Android build/signing toolchain. Do not install a large collection of packages until a build strategy is selected.
+Check whether Termux already provides native ARM64 tool commands in `$PREFIX/bin`; inspect `aapt2`, `apksigner`, `zipalign`, `aidl`, and `adb` without installing or changing anything.
